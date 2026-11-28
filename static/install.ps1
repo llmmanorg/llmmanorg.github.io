@@ -45,7 +45,7 @@ function UseScoop {
 }
 
 function ScoopApp {
-    $Buckets = @(scoop bucket list | Where-Object { "$($_.Source)" -match 'github\.com/llmmanorg/scoop-bucket' } | ForEach-Object { $_.Name })
+    $Buckets = @(scoop bucket list | Where-Object { "$($_.Source)" -match '^https://github\.com/llmmanorg/scoop-bucket(\.git)?/?$' } | ForEach-Object { $_.Name })
     scoop list | Where-Object { $_.Name -eq "llmman" -and $Buckets -contains $_.Source } | Select-Object -First 1
 }
 
