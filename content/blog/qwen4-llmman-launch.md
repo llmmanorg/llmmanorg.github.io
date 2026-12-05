@@ -1,16 +1,20 @@
 +++
-title = "Run Qwen4 35B-A3B locally with one command: llmman launch opencode"
-description = "One command pulls Qwen4 35B-A3B, starts llmman's daemon and opens opencode on it. A walk-through with a real coding task, thinking levels and your own llama.cpp. It also shows picking the model from OpenClaw."
+title = "Run Qwen4 locally with llmman, OpenCode and OpenClaw"
+description = "One command runs Qwen4 on your own machine with llmman. We build a game from one prompt in OpenCode, rebuild a web page from a screenshot, and show how to pick the model in OpenClaw."
 date = 2026-12-04
 
 [taxonomies]
 tags = ["qwen4", "opencode", "launch", "llama.cpp", "thinking"]
 +++
 
-`llmman launch opencode --model qwen4` pulls Qwen4 35B-A3B, starts llmman's
-daemon, writes opencode's config and opens opencode already pointed at the
-model. You end up with a coding agent that runs on your own hardware, with no
-API key and no account.
+Qwen4 runs on your own hardware. llmman gets it running with one command, and
+then OpenCode (a coding agent) and OpenClaw (a personal assistant) can use it.
+Everything below ran on an NVIDIA DGX Spark for the OpenCode runs, at roughly
+36 to 38 tokens per second of generation.
+
+<video controls preload="metadata" width="1280" height="720" src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/qwen4-tetris.mp4"></video>
+
+*One prompt in OpenCode, then a follow-up fix, then the game playing itself. The waiting is sped up.*
 
 <!-- more -->
 
@@ -20,28 +24,137 @@ API key and no account.
 llmman launch opencode --model qwen4
 ```
 
-The recording below was made on an NVIDIA DGX Spark. It shows three things:
-the daemon starting, the model loading, and opencode opening with
-`qwen4:latest` already selected. Then Qwen4 writes and runs `fizzbuzz.py`. The
-video speeds up the model load.
+The first time, this pulls the model. It then starts llmman's daemon and opens
+OpenCode on Qwen4. You need llmman and OpenCode installed, and a machine that
+can hold the model (more on that at the end).
 
-Except for the OpenClaw recording, everything in this post was run on an NVIDIA
-DGX Spark (GB10, 121 GB unified memory).
+## One prompt, one game
 
-This is the command at the shell prompt, before you press enter:
+We typed this into OpenCode:
 
-<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/00-launch-command.png" alt="the shell prompt with llmman launch opencode --model qwen4 typed" width="1128" height="668" loading="lazy">
+> Build a polished Tetris game as one index.html in this folder (plain HTML, CSS and JavaScript, no libraries). It needs: all 7 pieces with rotation and wall kicks, a ghost piece, hold (C), a next queue of 3, soft drop and hard drop (space), line clears with a particle burst and a little screen shake, score, level and speed-up, neon glow on a dark background, pause (P), a game over screen with restart (R), and a demo mode (press A) where a simple AI plays by itself. When it is done, render it in headless Chrome to a screenshot, look at it, and fix anything that looks wrong.
 
-<video controls preload="metadata" width="1128" height="668" src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/qwen4-launch-opencode.mp4"></video>
+<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/tetris-prompt.png" alt="the Tetris prompt typed into OpenCode" width="1280" height="720" loading="lazy">
 
-The video starts at a shell prompt, types `llmman launch opencode --model qwen4` and presses enter. Then it shows the model loading (sped up). The first screen has opencode already on qwen4:latest with the llmman provider. Qwen4 then writes and runs fizzbuzz.py.
+*The prompt typed into OpenCode.*
 
-This is what opencode looks like when it is ready:
+The first turn took 23 min 33 s at 37.9 tok/s. Qwen4 thinks first, then writes
+a 21 KB file, then checks it in headless Chrome. OpenCode ran at its default
+thinking level for this model, which is xhigh.
 
-<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/01-qwen4-opencode-ready.png" alt="opencode open in a terminal on a DGX Spark, with the model qwen4:latest from the llmman provider selected and an empty prompt" width="1128" height="668" loading="lazy">
+The result looked right.
 
-Two things need to be true first. You need llmman and opencode installed, and
-you need a machine that can hold the model. More on that last point below.
+<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/tetris-play-1.png" alt="the finished Tetris game in demo mode with a score of 1,526 after 6 lines" width="1280" height="720" loading="lazy">
+
+*The finished game in demo mode: 1,526 points after 6 lines.*
+
+<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/tetris-play-2.png" alt="the finished Tetris game in demo mode with a score of 4,466 after 17 lines" width="1280" height="720" loading="lazy">
+
+*Later in the same run: 4,466 points after 17 lines.*
+
+Now the honest part. The first demo AI stacked pieces in the middle of the
+board and never cleared a line. So we asked a follow-up:
+
+> The demo AI (A) just stacks pieces in the middle and never clears a line. Rewrite it so it scores every possible placement (aggregate height, holes, bumpiness, completed lines) and plays well. Then test it in headless Chrome for 30 seconds and tell me the final score and lines.
+
+That turn took 7 min 4 s at 35.5 tok/s. The model's own 30 second headless test
+reported 22 to 26 lines and scores of 6,026 and 7,616. Before the fix it had
+managed 8 to 11 lines.
+
+<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/tetris-ai-fix.png" alt="OpenCode reporting the result of the 30 second headless test after the AI rewrite" width="1280" height="720" loading="lazy">
+
+*The model's report after the fix.*
+
+To replay the finished game we opened `index.html#demo`. That is a test hook the
+model added for its screenshots.
+
+## It can see: screenshot to web page
+
+Qwen4 takes images. So we gave OpenCode a screenshot of the llmman home page
+and asked it to rebuild it:
+
+```sh
+llmman launch opencode --model qwen4 -- run --auto -f site.png "Recreate the attached screenshot as a single index.html in this folder (HTML and CSS only, no libraries or build step). Match the layout, colours, fonts and spacing as closely as you can, and draw the manatee logo as an inline SVG."
+```
+
+It took 13 min 57 s. The agent rendered its own page in headless Chrome, looked
+at the screenshot it took and fixed things before it stopped. The result is one
+9.8 KB `index.html`.
+
+<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/vision-compare.png" alt="the original screenshot next to the page Qwen4 built" width="1660" height="620" loading="lazy">
+
+*The original screenshot on one side, the page Qwen4 built on the other.*
+
+Layout and colours are close. The mascot is simpler, and the spacing is not
+pixel perfect.
+
+## Turn thinking up or down
+
+In OpenCode, press `ctrl+t` to cycle through `none`, `low`, `high` and `xhigh`.
+The level shows next to the model name.
+
+We gave the same prompt in a fresh session at each end:
+
+> Create lighthouse-<level>.svg: a detailed SVG illustration of a lighthouse on a rocky cliff at sunset, with waves, clouds, gulls and a glowing lamp beam. Only write the file.
+
+At `none` the run took 4 min 45 s and showed no thought block. At `xhigh` it
+took 8 min 4 s and showed "2 thoughts" first.
+
+<video controls preload="metadata" width="1280" height="720" src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/qwen4-thinking-levels.mp4"></video>
+
+*Both runs, sped up.*
+
+The pictures differ.
+
+<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/lighthouse-compare.png" alt="the none lighthouse on the left and the xhigh lighthouse on the right" width="1660" height="720" loading="lazy">
+
+*The `none` lighthouse on the left and the `xhigh` lighthouse on the right.*
+
+One prompt is not a benchmark, and neither picture is clearly better. `xhigh`
+costs minutes, so use it when the task is hard.
+
+## Pick it from OpenClaw
+
+llmman is also a provider in OpenClaw's web UI. You do not need a config file.
+
+This is new. OpenClaw PR
+[openclaw/openclaw#201941](https://github.com/openclaw/openclaw/pull/201941)
+added a bundled llmman provider. It was merged on 4 December 2026, after the
+2026.12.2 release. So it is in main now and will be in the next release. We
+recorded this with a build of main (2026.12.2 plus that change).
+
+The steps:
+
+1. Start llmman with the model. It listens on `127.0.0.1:17434` by default.
+2. In the OpenClaw web UI, open Settings, then Models. Search for llmman and
+   click Connect.
+3. Enter `llmman-local` as the API key and save. A local server needs no real
+   key.
+4. The card shows Ready with 1 model.
+5. Pick `qwen4` in the Model dropdown.
+
+<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/openclaw-connect.png" alt="the llmman provider showing Ready with 1 model" width="1280" height="720" loading="lazy">
+
+<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/openclaw-pick-model.png" alt="the Model dropdown listing qwen4" width="1280" height="720" loading="lazy">
+
+Then chat. We attached the llmman home page screenshot and asked:
+
+> What is this page? Give me the install command it shows and the three main features it lists.
+
+Qwen4 answered that it is the llmman landing page. It quoted the install
+command, `curl -fsSL https://llmmanorg.github.io/install.sh | sh`, and summed
+up the page as any agent, any model, one command. It also noted that the page
+has no explicit features list.
+
+<video controls preload="metadata" width="1280" height="720" src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/openclaw-llmman-web.mp4"></video>
+
+*Connect llmman, pick qwen4, ask about a screenshot. The waiting is sped up.*
+
+<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/openclaw-answer.png" alt="Qwen4 answering the question about the screenshot in OpenClaw" width="1280" height="720" loading="lazy">
+
+One note. We recorded this on another machine than the Spark. The Spark's
+llmman was forwarded to that machine's port 17434, so OpenClaw found it at the
+default address.
 
 ## What the first run does
 
@@ -49,161 +162,22 @@ you need a machine that can hold the model. More on that last point below.
 
 1. It pulls the model if it is missing.
 2. It starts llmman's daemon, which starts llama.cpp for the model.
-3. It writes opencode's config for the `llmman` provider.
-4. It starts opencode, and passes `--model` so that opencode opens on the
-   model you asked for.
+3. It writes OpenCode's config for the `llmman` provider.
+4. It starts OpenCode on the model you asked for.
 
-If you only want the first job, `llmman pull qwen4` does the same pull and
-starts nothing.
+If you only want the pull, `llmman pull qwen4` does that and starts nothing.
 
 A bare name means Docker Hub. `qwen4` is short for `docker.io/ai/qwen4:latest`,
-which is 36.1 GB: Qwen4-35B-A3B at Q4_K_M in two GGUF shards, plus an mmproj
-file for vision. A name with one slash and no host, such as
-`unsloth/Qwen4-35B-A3B-GGUF`, means Hugging Face (`hf.co`). The same rule
-applies to `run`, `pull`, `push`, `launch` and the other commands that take a
-model name.
-
-llmman normally manages llama.cpp for you, either as a container image or as
-its own download. Everything below was run with a llama.cpp we installed by
-hand instead, which is covered in its own section.
-
-## A real task
-
-A model that answers one question tells you little about a coding agent. So
-the first test was a small job that needs several steps: write a file, run it,
-look at the output. Qwen4 was asked to write `fizzbuzz.py` and run it, and it did, as the
-recording above shows.
-
-<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/02-qwen4-fizzbuzz-done.png" alt="opencode after the finished fizzbuzz turn, showing the generated fizzbuzz.py, its output, and a footer with 13.7 seconds" width="1128" height="668" loading="lazy">
-
-Before the answer, opencode showed "+ 1 command, 1 edit, 2 thoughts". It wrote
-`fizzbuzz.py`, ran it, and printed the first 15 lines.
-
-The finished turn took 13.7 s at 40.8 tok/s, on the Spark with the default
-thinking level. On the Spark, a 6,643-token prompt was processed at 1,562
-tok/s and generation ran at about 35 to 41 tok/s. That is one run, not a
-benchmark.
-
-## Thinking levels
-
-In opencode, `ctrl+t` cycles the model's variants. For Qwen4 through llmman
-the variants are `none`, `low`, `high` and `xhigh`. The default is `high`. The
-status line shows the current one, as in `qwen4:latest llmman · high`, and a
-"Switched variant to xhigh" note appears in the session when you change it.
-
-<video controls preload="metadata" width="1128" height="668" src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/qwen4-thinking-levels.mp4"></video>
-
-Same machine. The video starts with the typed command, then ctrl+t cycles the thinking variants. At "none" the bat-and-ball question is answered with no thinking block. At "xhigh" a "+ 1 thought" block appears first.
-
-We asked the classic bat and ball question at two levels. At `none`:
-
-<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/03-thinking-none.png" alt="opencode with the thinking variant switched to none for qwen4:latest, before the bat and ball question is sent" width="1128" height="668" loading="lazy">
-
-<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/04-none-answer.png" alt="opencode showing the answer to the bat and ball question at the none level: no thought block, 4.9 seconds at 39.9 tokens per second" width="1128" height="668" loading="lazy">
-
-The answer arrived with no thought block, in 4.9 s at 39.9 tok/s. At `xhigh`:
-
-<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/05-thinking-xhigh.png" alt="opencode with the thinking variant switched to xhigh for qwen4:latest, before the bat and ball question is sent" width="1128" height="668" loading="lazy">
-
-<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/06-xhigh-answer.png" alt="opencode showing the answer to the bat and ball question at the xhigh level: a collapsed '+ 1 thought' block above the answer, 4.4 seconds at 40.4 tokens per second" width="1128" height="668" loading="lazy">
-
-Here opencode shows "+ 1 thought" before the answer, and the turn took 4.4 s
-at 40.4 tok/s. So on this question the extra thinking cost no extra time. Do
-not read much into that. It is one easy question, asked once per
-level.
-
-One caveat. We judged the levels by what opencode shows and by timings. We did
-not read the request bodies to check what llmman sent to llama.cpp for each
-level. "No thought block at `none`, a thought block at `xhigh`" is what we
-saw, and that is all we claim.
-
-For sampling, Unsloth recommends temperature 1.0, top_p 0.95 and top_k 20 for
-thinking, and 0.7, 0.8 and 20 with a presence penalty of 1.5 for non-thinking
-(see [their page](https://unsloth.ai/docs/models/qwen4)). We did not tune
-sampling.
-
-## Pick the model from OpenClaw
-
-`llmman launch` is one way in. The other is to add llmman to an agent that you
-already run. We did that with OpenClaw 2026.11.10 and its web UI (the Control
-UI), without `llmman launch`.
-
-llmman speaks the OpenAI API on port 17434 by default, so OpenClaw only needs a
-provider entry:
-
-```json5
-{
-  models: {
-    providers: {
-      llmman: {
-        baseUrl: "http://127.0.0.1:17434/v1",
-        apiKey: "llmman-local",
-        api: "openai-completions",
-        models: [
-          {
-            id: "qwen4",
-            name: "Qwen4 35B-A3B",
-            reasoning: true,
-            input: ["text", "image"],
-            cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-            contextWindow: 65536,
-            maxTokens: 8192,
-          },
-        ],
-      },
-    },
-  },
-}
-```
-
-OpenClaw also has a built-in llmman provider page in its docs
-(`docs/providers/llmman` in the OpenClaw docs). llmman has to be running with
-the model. Use `llmman serve qwen4`, or any command that starts the daemon.
-
-There is one extra step. A fresh OpenClaw profile opens the Control UI on its
-first-run model setup page. That page lists hosted providers and a few local
-servers, but not a custom provider like llmman. So we set the default model once
-from a terminal:
-
-```sh
-openclaw models set llmman/qwen4
-```
-
-After that the chat opens normally. Run `openclaw gateway` to start the gateway.
-The Control UI is at http://127.0.0.1:18789/ by default.
-
-<video controls preload="metadata" width="1280" height="720" src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/openclaw-web-qwen4.mp4"></video>
-
-This video starts in the web UI, not at a terminal prompt. It opens a new chat in
-the Control UI. The model picker next to the composer lists the llmman provider
-with "Qwen4 35B-A3B", which is the default and has a 66k context. Then it asks
-three questions. Each one uses a different setting on the effort slider, which
-sits next to the model picker. The bat and ball question runs at Medium, the
-default for a new chat. "What is 17 times 24?" runs at Off. A sheep question
-("A farmer has 17 sheep. All but 9 run away. How many are left?") runs at High.
-The answers were $0.05, 408 and 9. All three are correct. The waiting time in the
-video is sped up.
-
-<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/13-openclaw-web-model-picker.png" alt="OpenClaw's model picker listing llmman Qwen4 35B-A3B" width="1280" height="720" loading="lazy">
-
-<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/15-openclaw-web-thinking-off.png" alt="the effort slider set to Off" width="1280" height="720" loading="lazy">
-
-<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/16-openclaw-web-thinking-high.png" alt="the effort slider set to High" width="1280" height="720" loading="lazy">
-
-<img src="https://github.com/llmmanorg/llmmanorg.github.io/releases/download/blog-qwen4-llmman-launch/17-openclaw-web-answers.png" alt="the chat with the three answers" width="1280" height="720" loading="lazy">
-
-Please read this part. We recorded this on a different machine from the Spark.
-OpenClaw talked to llmman through an SSH tunnel, so `baseUrl` pointed at the
-tunnel's local port in the recording. The web UI did not show a separate thought
-block in these three short runs. We did not compare quality or speed across
-effort settings.
+which is 36.1 GB: Q4_K_M in two GGUF shards, plus an mmproj file for vision. A
+name with one slash and no host, such as `unsloth/Qwen4-35B-A3B-GGUF`, means Hugging
+Face (`hf.co`).
 
 ## Use a llama.cpp you installed yourself
 
-If you would rather not let llmman manage llama.cpp, put `llama-server` on
-your `PATH` and tell llmman to use it with `LLMMAN_RUNTIME=path`. Every opencode run in
-this post was made that way, with llama.cpp release b12977 (which is llama.cpp
-v1.1.1).
+llmman normally manages llama.cpp for you. If you would rather use your own,
+put `llama-server` on your `PATH` and set `LLMMAN_RUNTIME=path`. Every OpenCode
+run in this post was made that way, with llama.cpp release b12977 (which is
+llama.cpp v1.1.1).
 
 On Linux or macOS:
 
@@ -213,7 +187,7 @@ export LLMMAN_RUNTIME=path
 llmman launch opencode --model qwen4
 ```
 
-On Windows, the same commands in PowerShell look like this:
+On Windows, in PowerShell:
 
 ```powershell
 $env:Path = "C:\llama.cpp;" + $env:Path
@@ -241,11 +215,7 @@ only on the Spark, and we will not guess whether it fits your machine.
 llmman launch opencode --model qwen4
 ```
 
-Press `ctrl+t` to change the thinking level.
-
-The same pattern should work for the other agents `llmman launch` supports,
-such as claude, codex and pi. Run `llmman launch --help` for the list. We
-tested only opencode with `llmman launch`.
+Then type your own prompt and see what Qwen4 builds.
 
 Questions are welcome at
 [github.com/llmmanorg/llmman](https://github.com/llmmanorg/llmman). Don't be
