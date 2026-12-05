@@ -95,7 +95,9 @@ The level shows next to the model name.
 
 We gave the same prompt in a fresh session at each end:
 
-> Create lighthouse-<level>.svg: a detailed SVG illustration of a lighthouse on a rocky cliff at sunset, with waves, clouds, gulls and a glowing lamp beam. Only write the file.
+> Create lighthouse-none.svg: a detailed SVG illustration of a lighthouse on a rocky cliff at sunset, with waves, clouds, gulls and a glowing lamp beam. Only write the file.
+
+For the `xhigh` run only the file name changed, to `lighthouse-xhigh.svg`.
 
 At `none` the run took 4 min 45 s and showed no thought block. At `xhigh` it
 took 8 min 4 s and showed "2 thoughts" first.
