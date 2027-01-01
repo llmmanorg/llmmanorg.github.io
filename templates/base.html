@@ -99,9 +99,25 @@
   d.querySelectorAll(".prompt").forEach(function (box) {
     box.querySelector(".prompt-head").append(copyButton("Copy prompt"));
   });
+  d.querySelectorAll(".term-bar").forEach(function (bar) {
+    bar.append(copyButton("Copy command"));
+  });
+  // A demo loads on a click, in a frame that can run scripts and nothing else.
+  d.querySelectorAll("[data-demo]").forEach(function (b) {
+    b.hidden = false;
+    b.addEventListener("click", function () {
+      var f = d.createElement("iframe");
+      f.setAttribute("sandbox", "allow-scripts");
+      f.title = b.dataset.title;
+      f.src = b.dataset.demo;
+      f.addEventListener("load", function () { f.focus(); });
+      b.parentNode.append(f);
+      b.remove();
+    });
+  });
   d.querySelectorAll("[data-copy]").forEach(function (b) {
     b.addEventListener("click", function () {
-      var code = b.closest(".pill, .codebox, .prompt").querySelector("code, .prompt-text");
+      var code = b.closest(".pill, .codebox, .prompt, .term-bar").querySelector("code, .prompt-text");
       var show = function (ok) {
         b.textContent = ok ? "Copied" : "Failed";
         setTimeout(function () { b.textContent = "Copy"; }, 1500);

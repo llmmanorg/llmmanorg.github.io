@@ -18,9 +18,10 @@
 </div></details>
 {% endcomponent fold %}
 
-{#- Two or more ways to do one thing, side by side on a wide screen. Body: <side> blocks. -#}
-{% component compare() %}
-<div class="compare wide-fig">{{ body | safe }}</div>
+{#- Two or more ways to do one thing, side by side on a wide screen. Body: <side> blocks.
+    even: columns of the same width and height. -#}
+{% component compare(even=false) %}
+<div class="compare wide-fig{% if even %} even{% endif %}">{{ body | safe }}</div>
 {% endcomponent compare %}
 
 {#- One column of <compare>. Body: Markdown. own: the accent color. -#}
@@ -43,6 +44,42 @@
 {%- if caption or badge -%}<figcaption>{% if badge %}<span class="badge">{{ badge }}</span> {% endif %}{{ caption }}</figcaption>{%- endif -%}
 </figure>
 {% endcomponent shot %}
+
+{#- Terminal output as text. cmd: the command typed, without the prompt sign; Copy takes only this. Body: what it printed. -#}
+{% component term(cmd) %}
+<div class="term"><div class="term-bar"><code>{{ cmd | escape_html | regex_replace(pattern="(--[a-z-]+)", rep="<span class=opt>$1</span>") | safe }}</code></div><pre><samp>{{ body | trim }}</samp></pre></div>
+{% endcomponent term %}
+
+{#- Boxes joined by arrows. steps: [name, line under it] for each box. inside: the name of a frame around every box but the first. own: which box gets the accent color. -#}
+{% component flow(steps, inside="", own=0) %}
+<div class="flow wide-fig" style="--steps: {{ steps | length }}"><ol{% if inside %} class="has-frame"{% endif %}>
+{%- for s in steps -%}<li{% if loop.index == own %} class="own"{% endif %}><strong>{{ s[0] }}</strong><span>{{ s[1] }}</span></li>{%- endfor -%}
+</ol>{%- if inside -%}<p class="flow-frame">{{ inside }}</p>{%- endif -%}</div>
+{% endcomponent flow %}
+
+{#- A name taken apart. parts: [text, label] for each part, in order. -#}
+{% component anatomy(parts) %}
+<dl class="anatomy">{%- for p in parts -%}<div><dt>{{ p[0] }}</dt><dd>{{ p[1] }}</dd></div>{%- endfor -%}</dl>
+{% endcomponent anatomy %}
+
+{#- A grid of <model> cards. -#}
+{% component models() %}
+<ul class="models wide-fig">{{ body | safe }}</ul>
+{% endcomponent models %}
+
+{#- One model in <models>. ref: the reference to copy. Body: one plain sentence. -#}
+{% component model(name, by, size, ref) %}
+<li><p class="model-head"><strong>{{ name }}</strong><span>{{ size }}</span></p><p class="model-by">{{ by }}</p><p class="model-text">{{ body | trim }}</p><div class="pill ref"><code><span>{{ ref | regex_replace(pattern="[^/]+$", rep="") }}</span><span>{{ ref | regex_replace(pattern="^.*/|:[^/:]*$", rep="") }}</span><span>{{ ref | regex_replace(pattern="^.*(:[^/:]*)$", rep="$1") }}</span></code><button type="button" class="copy" data-copy aria-label="Copy: {{ ref }}">Copy</button></div></li>
+{% endcomponent model %}
+
+{#- A demo in the page. Nothing but the cover loads until the reader
+    clicks; then src runs in a sandboxed frame without access to the site.
+    Without src, only the picture shows. src: an HTML file next to index.md. -#}
+{% component demo(cover, alt, width, height, caption, src="", label="Play") %}
+<figure class="demo wide-fig"><div class="demo-stage"><img src="{{ cover }}" alt="{{ alt }}" width="{{ width }}" height="{{ height }}" loading="lazy" decoding="async">
+{%- if src -%}<button type="button" class="demo-play" data-demo="{{ src }}" data-title="{{ alt }}" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2Z"/></svg>{{ label }}</button>{%- endif -%}
+</div><figcaption>{{ caption }}{% if src %} <a href="{{ src }}">Open it on its own page</a>{% endif %}</figcaption></figure>
+{% endcomponent demo %}
 
 {#- OpenCode's model list with a search typed in. The first row is selected. -#}
 {% component opencode_picker(query, rows, provider="llmman", caption="") %}

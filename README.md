@@ -80,6 +80,11 @@ width = 1920
 height = 1080
 ```
 
+`stage = true` under `[extra.hero]` gives the post the wide layout: title and
+commands side by side, the video as wide as the page, and the section titles in
+a column of their own. It replaces the table of contents.
+`content/blog/ngc-models/index.md` uses it.
+
 ## Post components
 
 `templates/components.html` holds building blocks for any post. They work
@@ -91,6 +96,13 @@ without JavaScript.
 | `{% <fold title="…"> %}` … `{% </fold> %}` | a box that folds out, body is Markdown |
 | `{% <compare> %}` … `{% </compare> %}` | columns side by side, body is `side` blocks |
 | `{% <side title="…" own={true}> %}` … `{% </side> %}` | one column of `compare`, body is Markdown |
+| `{% <compare even={true}> %}` | the same, with columns of equal width and height |
+| `{% <term cmd="…"> %}` … `{% </term> %}` | a command with a Copy button, body is what it printed |
+| `{% <models> %}` … `{% </models> %}` | a grid of model cards, body is `model` blocks |
+| `{% <model name="…" by="…" size="…" ref="…"> %}` … `{% </model> %}` | one card in `models`, body is one sentence, `ref` gets a Copy button |
+| `{{ <flow steps={[["name", "line"]]} inside="…" own={2} /> }}` | boxes joined by arrows, `inside` frames all but the first |
+| `{{ <anatomy parts={[["text", "label"]]} /> }}` | a name taken apart, each part labelled |
+| `{{ <demo src="demo.html" cover="https://…/x.jpg" alt="…" width={1920} height={1080} caption="…" /> }}` | a page that runs in a sandboxed frame after a click; only the picture without `src` |
 | `{% <prompt> %}` … `{% </prompt> %}` | a prompt with a Copy button, body is plain text |
 | `{{ <opencode_picker query="…" rows={["…"]} caption="…" /> }}` | OpenCode's model list, first row selected |
 | `{{ <shot src="https://…/x.jpg" alt="…" width={1920} height={1080} caption="…" /> }}` | a large picture with a caption |

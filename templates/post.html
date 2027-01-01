@@ -7,13 +7,16 @@
 {% block og_description %}{{ page.description | default(value=config.description) }}{% endblock og_description %}
 
 {% block social %}{% if page.extra.hero is defined and page.extra.hero.video is defined %}<meta property="og:image" content="{{ page.extra.hero.video.poster }}">
-<meta name="twitter:card" content="summary_large_image">{% else %}<meta name="twitter:card" content="summary">{% endif %}{% endblock social %}
+{% if page.extra.hero.stage is defined and page.extra.hero.stage %}<meta property="og:image:width" content="{{ page.extra.hero.video.width }}">
+<meta property="og:image:height" content="{{ page.extra.hero.video.height }}">
+<meta property="og:image:alt" content="{{ page.extra.hero.video.label }}">
+{% endif %}<meta name="twitter:card" content="summary_large_image">{% else %}<meta name="twitter:card" content="summary">{% endif %}{% endblock social %}
 
 {% block body_class %}{% if page.extra.hero | default(value=false) or page.extra.toc | default(value=false) %}wide{% endif %}{% endblock body_class %}
 
 {% block content %}
-{% set hero = page.extra.hero | default(value=false) %}{% set toc = page.extra.toc | default(value=false) %}
-<article class="wrap section post{% if hero %} post-launch{% endif %}{% if toc %} has-toc{% endif %}">
+{% set hero = page.extra.hero | default(value=false) %}{% set toc = page.extra.toc | default(value=false) %}{% set stage = false %}{% if hero %}{% set stage = hero.stage | default(value=false) %}{% endif %}{% if stage %}{% set toc = false %}{% endif %}
+<article class="wrap section post{% if hero %} post-launch{% endif %}{% if stage %} post-stage{% endif %}{% if toc %} has-toc{% endif %}">
   <header class="post-head">
     {% if hero %}<div class="launch"><div class="launch-copy">{% endif %}
     <p class="post-meta">
@@ -25,6 +28,7 @@
     <h1>{% if hero %}{{ page.title | regex_replace(pattern=" ([0-9])", rep=" $1") }}{% else %}{{ page.title }}{% endif %}</h1>
     {% if page.description %}<p class="lede">{{ page.description }}</p>{% endif %}
     {% if hero %}
+      {% if stage %}</div><div class="launch-do">{% endif %}
       {% if hero.commands %}
       <div class="launch-cmds">
         {% for c in hero.commands %}{% set pill_cmd = c %}{% set pill_label = "Copy: " ~ c %}{% include "pill.html" %}{% endfor %}

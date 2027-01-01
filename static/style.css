@@ -674,6 +674,140 @@ code {
 }
 .post-nav .next { margin-left: auto; text-align: right; }
 
+/* ---------- stage posts: hero.stage = true. Title and commands in one row, the video as wide as the page, section titles in a column of their own ---------- */
+
+.post-stage { --gap: 1.25rem; --section: clamp(3.5rem, 8vw, 5.5rem); --deep: #07090e; container-type: inline-size; }
+.post-stage .launch { gap: 1.5rem; }
+.post-stage h1 { margin-bottom: 0.75rem; }
+.post-stage :is(.lede, .launch-note) { margin-bottom: 0; }
+/* a long reference wraps, under the command and not under the prompt sign */
+.post-stage .launch-cmds .pill-cmd { white-space: normal; overflow-wrap: anywhere; overflow: visible; padding-left: 2ch; text-indent: -2ch; }
+.post-stage .launch-video figcaption { margin-top: 0.75rem; }
+.post-stage .facts { margin-top: 1.5rem; }
+.post-stage .post-head { margin-bottom: var(--section); }
+
+.post-stage .prose { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
+.wide .post-stage .prose > * { max-width: none; min-width: 0; margin: 0; }
+.post-stage :is(code, samp, pre) { font-variant-ligatures: none; }
+.wide .post-stage .prose > h2 { margin-top: var(--section); font-size: 1.45rem; text-wrap: balance; scroll-margin-top: 5rem; }
+.wide .post-stage .prose > h2:first-child { margin-top: 0; }
+.wide .post-stage .prose > :is(p, blockquote) { max-width: 43rem; }
+.post-stage .prose p code { display: inline-block; max-width: 100%; padding-block: 0; }
+.post-stage :is(.steps ol, .codebox, .fold, .prompt) { margin-block: 0; }
+.post-stage .steps .codebox { margin-top: 0.75rem; }
+.post-stage .fold-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 0.25rem 1.25rem 1.25rem; }
+.post-stage .fold-body > * { margin: 0; }
+.post-stage .fold > summary { padding-inline: 1.25rem; }
+.post-stage .prose > blockquote p { margin: 0; }
+.post-stage .post-foot { max-width: none; margin-top: var(--section); }
+
+.term { border: 1px solid var(--line); border-radius: var(--radius); background: #07090e; overflow: hidden; }
+.term-bar { position: relative; padding: 0.75rem 0.75rem 0.75rem 1.1rem; background: var(--panel); border-bottom: 1px solid var(--line); }
+.term-bar code { display: block; padding: 0.15rem 0 0.15rem 1.2rem; border: 0; background: none; font-size: 0.86rem; line-height: 1.6; color: var(--head); text-indent: -1.2rem; overflow-wrap: anywhere; }
+.term-bar code::before { content: "$ "; color: var(--accent-2); }
+.term .copy { position: absolute; top: 0.55rem; right: 0.55rem; margin: 0; font-size: 0.76rem; padding: 0.22rem 0.75rem; }
+/* Keeps the corner free for the copy button; the text flows around it. */
+.js :is(.term-bar, .even .codebox pre)::before { content: ""; float: right; width: 4.25rem; height: 1.2rem; }
+.prose .term pre { font-family: var(--mono); margin: 0; padding: 0.9rem 1.1rem 1rem; border: 0; border-radius: 0; background: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term samp { font-family: inherit; }
+.term .opt { white-space: nowrap; }
+
+.flow { display: grid; --join: 3.25rem; }
+.flow > * { grid-area: 1 / 1; margin: 0; }
+.prose .flow ol { display: grid; gap: var(--join); list-style: none; margin: 0; padding: 0; z-index: 1; }
+.prose .flow li { position: relative; display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 0 1.1rem; height: 5rem; border: 1px solid var(--line-hover); border-radius: var(--radius); background: var(--panel); }
+.flow strong { color: var(--head); font-size: 1.08rem; letter-spacing: -0.01em; line-height: 1.4; }
+.flow li span { color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
+.prose .flow .own { border-color: var(--accent); background: #18223a; }
+.flow .own span { color: var(--text); }
+.flow li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 0.5rem);
+  width: 1rem;
+  height: var(--join);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 32' fill='none' stroke='%237aa2f7' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3v25M3 23l5 5 5-5'/%3E%3C/svg%3E") center / 1rem 2rem no-repeat;
+}
+.prose .flow .has-frame { padding: 0 0.75rem 0.75rem; }
+.flow-frame { align-self: end; height: calc(100% - 5rem - 1.1rem); border: 1px dashed var(--bar); border-radius: 1.25rem; padding: 0.35rem 1rem; font-size: 0.82rem; color: var(--muted); }
+
+.anatomy { display: grid; gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-soft); }
+.anatomy > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.65rem 1.1rem; }
+.anatomy > div + div { border-top: 1px solid var(--line); }
+.anatomy dt { font-family: var(--mono); font-variant-ligatures: none; font-size: 1rem; color: var(--head); }
+.anatomy dd { margin: 0; font-size: 0.88rem; color: var(--muted); }
+
+.prose .models { display: grid; gap: 1rem; list-style: none; padding: 0; }
+.prose .models li { display: flex; flex-direction: column; margin: 0; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-soft); }
+.models p { margin: 0; }
+.models .model-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; color: var(--head); }
+.model-head strong { font-size: 1.12rem; letter-spacing: -0.01em; }
+.model-head span { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.models .model-by { font-size: 0.88rem; color: var(--muted); }
+.models .model-text { margin: 0.6rem 0 1.1rem; }
+.ref { margin-top: auto; min-height: 3.65rem; align-items: center; border-radius: 10px; padding: 0.5rem 0.5rem 0.5rem 0.9rem; }
+.ref code { flex: 1; min-width: 0; padding: 0; border: 0; background: none; font-size: 0.84rem; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+.ref code span { display: inline-block; max-width: 100%; }
+.ref .copy { margin: 0; font-size: 0.76rem; padding: 0.22rem 0.75rem; }
+
+.demo-stage { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #07090e; box-shadow: var(--shadow); }
+.prose .demo-stage :is(img, iframe) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; border-radius: 0; object-fit: cover; }
+.demo-play { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; font: 600 1rem/1 var(--sans); color: var(--on-accent); background: var(--accent); border: 0; border-radius: var(--pill); padding: 0.85rem 1.5rem 0.85rem 1.2rem; cursor: pointer; box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.55); }
+.demo-play:hover { filter: brightness(1.08); }
+.demo-play:focus-visible { outline-color: #fff; border-radius: var(--pill); }
+
+.compare.even { display: grid; gap: 1rem; align-items: stretch; }
+.even .codebox { position: relative; background: #07090e; }
+.even .codebox .copy { position: absolute; top: 0; right: 0; }
+.prose .even .side pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.82rem; }
+.even .side { display: flex; flex-direction: column; padding: 1.25rem; }
+.even .side.own { border: 1px solid var(--accent); }
+
+@media (max-width: 34rem) {
+  .flow { --join: 2.25rem; }
+  .prose .flow li { height: 4.25rem; }
+  .flow-frame { height: calc(100% - 4.25rem - 0.6rem); }
+  .prose .term pre { padding-inline: 0.9rem; font-size: 0.72rem; }
+  .term-bar code, .ref code { font-size: 0.78rem; }
+  .post-stage .codebox { position: relative; }
+  .post-stage .codebox .copy, .even .codebox .copy { position: absolute; top: 0.4rem; right: 0.4rem; margin: 0; }
+  .post-stage .prose :is(:is(.steps, .fold) .codebox, .fold-body, .prose > .codebox) > pre { padding: 0.8rem 0.9rem; font-size: 0.78rem; white-space: pre-wrap; }
+  .js .post-stage .codebox pre::before { content: ""; float: right; width: 4.25rem; height: 1.2rem; }
+  .prose .even .side { padding: 1rem; }
+  .prose .even .side pre { font-size: 0.74rem; }
+  .demo-stage { border-radius: 10px; }
+  /* a small frame shows the demo at half size, so it has the room of a wider window */
+  .prose .demo-stage iframe { inset: 0 auto auto 0; width: 200%; height: 200%; max-width: none; transform: scale(0.5); transform-origin: 0 0; }
+}
+
+@media (min-width: 48rem) {
+  .prose .models { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prose .models li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  .anatomy { display: flex; padding: 1.5rem 1.25rem 1.25rem; }
+  .anatomy > div { flex-direction: column; align-items: stretch; gap: 0.6rem; padding: 0; }
+  .anatomy > div + div { border: 0; }
+  .anatomy dt { font-size: clamp(1rem, 1.95cqw, 1.5rem); line-height: 1.3; white-space: nowrap; }
+  .anatomy dd { padding-top: 0.5rem; margin-right: 0.35rem; border-top: 2px solid var(--accent); }
+  .anatomy > div:nth-child(even) dd { border-color: var(--accent-2); }
+}
+
+@media (min-width: 62rem) {
+  .compare.even { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .prose .flow ol { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .prose .flow .has-frame { padding: 2.75rem 1.25rem 1.25rem 0; }
+  .flow li:not(:last-child)::after { top: 0; left: 100%; width: var(--join); height: 100%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 16' fill='none' stroke='%237aa2f7' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h25M23 3l5 5-5 5'/%3E%3C/svg%3E"); background-size: 2rem 1rem; }
+  .flow-frame { height: 100%; margin-left: calc((100% - 1.25rem - (var(--steps) - 1) * var(--join)) / var(--steps) + var(--join) - 1.25rem); padding: 0.75rem 1.25rem; }
+  .post-stage .launch { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem 3rem; align-items: end; }
+  .post-stage .launch-video { grid-column: 1 / -1; }
+  .post-stage .prose { grid-template-columns: 16rem minmax(0, 1fr); column-gap: 3rem; }
+  .post-stage .prose > * { grid-column: 2; }
+  .post-stage .prose > .wide-fig { grid-column: 1 / -1; }
+  .post-stage .prose > h2 { grid-column: 1; }
+  .post-stage .prose > h2:has(+ p + :not(.wide-fig, h2)) { grid-row: span 2; }
+  .wide .post-stage .prose > h2:not(:first-child) + * { margin-top: var(--section); }
+}
+
 /* ---------- footer ---------- */
 
 .site-footer {

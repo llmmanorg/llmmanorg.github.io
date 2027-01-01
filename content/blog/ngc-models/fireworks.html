@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Year Fireworks</title>
+<style>
+*{margin:0;padding:0}body{overflow:hidden;background:#02030c}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function(){
+"use strict";
+var c=document.getElementById("c");
+var ctx=c.getContext("2d");
+var W,H,sceneH;
+var sceneC,sCtx;
+var skC,skCtx;
+var buildings=[];
+var rockets=[];
+var sparks=[];
+var glows=[];
+var lastT=performance.now();
+var autoT=0;
+
+var COLS=[[255,215,0],[255,50,50],[50,210,60],[60,150,255],[180,60,220],[255,255,255]];
+function nc(i){return(i+1)%COLS.length}
+
+var stars=[];
+
+function resize(){
+W=innerWidth;H=innerHeight;
+c.width=W;c.height=H;
+sceneH=Math.floor(H*0.72);
+sceneC=document.createElement("canvas");
+sceneC.width=W;sceneC.height=sceneH;
+sCtx=sceneC.getContext("2d");
+skC=document.createElement("canvas");
+skC.width=W;skC.height=sceneH;
+skCtx=skC.getContext("2d");
+stars=[];
+for(var i=0;i<250;i++){
+stars.push({x:Math.random(),y:Math.random()*0.7,
+s:0.5+Math.random()*1.5,p:Math.random()*6.2832,
+sp:1+Math.random()*4});
+}
+drawSkyline();
+}
+
+function drawSkyline(){
+skCtx.clearRect(0,0,W,sceneH);
+buildings=[];
+var x=-5;
+while(x<W+5){
+var bw=15+Math.random()*45;
+var bh=H*(0.08+Math.random()*0.20);
+if(bh>sceneH)bh=sceneH;
+buildings.push({x:x,w:bw,h:bh});
+x+=bw+Math.random()*6-1;
+}
+var b;
+for(b=0;b<buildings.length;b++){
+var bd=buildings[b];
+skCtx.fillStyle="#0c0c1a";
+skCtx.fillRect(bd.x,sceneH-bd.h,bd.w,bd.h);
+skCtx.fillStyle="#101020";
+skCtx.fillRect(bd.x-1,sceneH-bd.h-2,bd.w+2,3);
+var cols=Math.max(1,Math.floor(bd.w/10));
+var rows=Math.max(1,Math.floor(bd.h/14));
+var r2,c2;
+for(r2=0;r2<rows;r2++){
+for(c2=0;c2<cols;c2++){
+if(Math.random()>0.35){
+var br=0.5+Math.random()*0.5;
+skCtx.fillStyle="rgb("+(255*br|0)+","+(200*br|0)+","+(100*br|0)+")";
+skCtx.fillRect(bd.x+3+c2*10,sceneH-bd.h+5+r2*14,5,8);
+}}}
+}
+}
+
+function findSrc(tx){
+var best=null,bd2=Infinity,i2;
+for(i2=0;i2<buildings.length;i2++){
+var cx=buildings[i2].x+buildings[i2].w/2;
+var d=Math.abs(cx-tx);
+if(d<bd2){bd2=d;best=buildings[i2];}
+}
+if(best)return{x:best.x+best.w/2,y:sceneH-best.h};
+return{x:W/2,y:sceneH*0.85};
+}
+
+function launch(tx,ty){
+var src=findSrc(tx);
+var dx=tx-src.x,dy=ty-src.y;
+rockets.push({x:src.x,y:src.y,
+vx:dx/1.1,vy:dy/1.1,
+t:0,dur:1.1,
+trail:[{x:src.x,y:src.y}],
+ci:Math.floor(Math.random()*6)});
+}
+
+function makeBurst(x,y,ci,type){
+var c1=COLS[ci];
+glows.push({x:x,y:y,r:c1[0],g:c1[1],b:c1[2],
+life:0.5,maxLife:0.5,rMax:500});
+var i2,angle,spd;
+if(type==="willow"){
+for(i2=0;i2<400;i2++){
+angle=(i2/400)*6.2832+(Math.random()-0.5)*0.2;
+spd=Math.random()*420;
+sparks.push({x:x,y:y,vx:Math.cos(angle)*spd,vy:Math.sin(angle)*spd,
+r:COLS[0][0],g:COLS[0][1],b:COLS[0][2],
+life:3.5,maxLife:3.5,grav:2.2,
+trail:[{x:x,y:y}]});
+}
+}
+else{
+for(i2=0;i2<400;i2++){
+angle=(i2/400)*6.2832+(Math.random()-0.5)*0.15;
+spd=50+Math.random()*510;
+sparks.push({x:x,y:y,vx:Math.cos(angle)*spd,vy:Math.sin(angle)*spd,
+r:COLS[ci][0],g:COLS[ci][1],b:COLS[ci][2],
+life:2.0,maxLife:2.0,grav:1.0,
+trail:[{x:x,y:y}]});
+}
+}
+}
+
+function update(dt){
+autoT+=dt;
+if(autoT>=0.5){autoT=0;
+launch(W*0.05+Math.random()*W*0.9,
+H*0.1+Math.random()*H*0.3);}
+
+var i2,r;
+for(i2=rockets.length-1;i2>=0;i2--){
+r=rockets[i2];
+r.t+=dt;
+r.x+=r.vx*dt;r.y+=r.vy*dt;
+r.trail.push({x:r.x,y:r.y});
+if(r.trail.length>51)r.trail.shift();
+if(r.t>=r.dur){
+var tp=["shell","shell","shell","willow"];
+makeBurst(r.x,r.y,r.ci,tp[Math.random()*4|0]);
+rockets.splice(i2,1);
+}}
+
+for(i2=sparks.length-1;i2>=0;i2--){
+var s=sparks[i2];
+s.life-=dt;
+if(s.life<=0){sparks.splice(i2,1);continue;}
+var drag=Math.exp(-1.7*dt);
+s.vx*=drag;s.vy*=drag;
+s.vy+=70*s.grav*dt;
+s.x+=s.vx*dt;s.y+=s.vy*dt;
+}
+
+for(i2=glows.length-1;i2>=0;i2--){
+glows[i2].life-=dt;
+if(glows[i2].life<=0)glows.splice(i2,1);
+}
+}
+
+function drawScene(t){
+var sc=sCtx;
+var sky=sc.createLinearGradient(0,0,0,sceneH);
+sky.addColorStop(0,"#02030c");
+sky.addColorStop(1,"#14235c");
+sc.fillStyle=sky;
+sc.fillRect(0,0,W,sceneH);
+
+var i2,s;
+for(i2=0;i2<stars.length;i2++){
+s=stars[i2];
+var tw=0.3+0.7*(0.5+0.5*Math.sin(t*s.sp+s.p));
+sc.fillStyle="rgba(200,210,255,"+tw+")";
+sc.fillRect(s.x*W,s.y*sceneH,s.s,s.s);
+}
+
+sc.globalCompositeOperation="lighter";
+
+for(i2=0;i2<glows.length;i2++){
+var g=glows[i2];
+var alpha=Math.max(0,g.life/g.maxLife)*0.7;
+var curR=g.rMax*(1-g.life/g.maxLife*0.3);
+var grd=sc.createRadialGradient(g.x,g.y,0,g.x,g.y,curR);
+grd.addColorStop(0,"rgba("+g.r+","+g.g+","+g.b+","+alpha+")");
+grd.addColorStop(1,"rgba("+g.r+","+g.g+","+g.b+",0)");
+sc.fillStyle=grd;
+sc.beginPath();sc.arc(g.x,g.y,curR,0,6.2832);sc.fill();
+}
+
+var rk;
+for(i2=0;i2<rockets.length;i2++){
+rk=rockets[i2];
+var cc=COLS[rk.ci];
+var j2;
+for(j2=1;j2<rk.trail.length;j2++){
+var f=j2/rk.trail.length;
+sc.strokeStyle="rgba("+cc[0]+","+cc[1]+","+cc[2]+","+f+")";
+sc.lineWidth=2;
+sc.beginPath();
+sc.moveTo(rk.trail[j2-1].x,rk.trail[j2-1].y);
+sc.lineTo(rk.trail[j2].x,rk.trail[j2].y);
+sc.stroke();
+}
+sc.fillStyle="rgb("+cc[0]+","+cc[1]+","+cc[2]+")";
+sc.beginPath();sc.arc(rk.x,rk.y,2.5,0,6.2832);sc.fill();
+}
+
+for(i2=0;i2<sparks.length;i2++){
+var s2=sparks[i2];
+s2.trail.push({x:s2.x,y:s2.y});
+if(s2.trail.length>24)s2.trail.shift();
+var alpha2=Math.max(0,s2.life/s2.maxLife);
+var tr=s2.trail;
+var n=tr.length-1;
+if(n<3)continue;
+var i3=n/3|0,i4=2*n/3|0;
+var a0=alpha2*0.15,a1=alpha2*0.45,a2=alpha2*1.0;
+sc.lineWidth=2;
+sc.strokeStyle="rgba("+s2.r+","+s2.g+","+s2.b+","+a0+")";
+sc.beginPath();sc.moveTo(tr[0].x,tr[0].y);
+sc.lineTo(tr[i3].x,tr[i3].y);sc.stroke();
+sc.strokeStyle="rgba("+s2.r+","+s2.g+","+s2.b+","+a1+")";
+sc.beginPath();sc.moveTo(tr[i3].x,tr[i3].y);
+sc.lineTo(tr[i4].x,tr[i4].y);sc.stroke();
+sc.strokeStyle="rgba("+s2.r+","+s2.g+","+s2.b+","+a2+")";
+sc.beginPath();sc.moveTo(tr[i4].x,tr[i4].y);
+sc.lineTo(s2.x,s2.y);sc.stroke();
+if(Math.random()<0.08){
+var gs=2;
+sc.fillStyle="rgba(255,255,255,"+alpha2*0.6+")";
+sc.fillRect(s2.x-gs,s2.y-gs,gs*2,gs*2);
+}
+var hs=1.5;
+sc.fillStyle="rgba("+Math.min(255,s2.r+60)+","
++Math.min(255,s2.g+60)+","
++Math.min(255,s2.b+60)+","+alpha2+")";
+sc.fillRect(s2.x-hs,s2.y-hs,hs*2,hs*2);
+}
+
+sc.globalCompositeOperation="source-over";
+sc.drawImage(skC,0,0);
+}
+
+function drawWater(t){
+var waterH=Math.min(sceneH/2,H-sceneH);
+var numStrips=Math.floor(waterH/4);
+var scaleY=sceneH/waterH;
+var i2;
+for(i2=0;i2<numStrips;i2++){
+var sy=sceneH-i2*4*scaleY;
+var srcH=4*scaleY;
+var startY=sy-srcH;
+var shift=Math.sin(t*0.6+i2*0.2)*5;
+var dy=sceneH+i2*4;
+var dh=Math.min(4,H-dy);
+if(startY<0||dh<=0.5)continue;
+var actualH=Math.min(srcH,Math.max(0,sy));
+if(actualH<0.1)continue;
+ctx.drawImage(sceneC,0,Math.max(0,startY),W,-actualH,shift,dy,W,dh);
+ctx.fillStyle="rgba(0,4,20,0.45)";
+ctx.fillRect(shift,dy,W,dh);
+}
+}
+
+function frame(now){
+var raw=(now-lastT)/1000;
+lastT=now;
+var dt=Math.min(raw,0.05);
+update(dt);
+drawScene(now/1000);
+ctx.clearRect(0,0,W,H);
+ctx.drawImage(sceneC,0,0);
+drawWater(now/1000);
+requestAnimationFrame(frame);
+}
+
+c.addEventListener("click",function(e){
+launch(e.clientX,e.clientY);
+});
+
+window.addEventListener("resize",resize);
+resize();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
