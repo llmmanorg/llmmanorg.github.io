@@ -49,13 +49,16 @@ function Main {
 
     $Asset = "llmman-$Target.exe"
     $BaseUrl = $env:LLMMAN_BASE_URL
+    $CustomBaseUrl = [bool]$BaseUrl
     if (!$BaseUrl) { $BaseUrl = "https://github.com/$Repo/releases" }
     $Version = $env:LLMMAN_VERSION
     if ($Version) {
         $Url = "$BaseUrl/download/$Version/$Asset"
+        $SumsUrl = "$BaseUrl/download/$Version/checksums.txt"
         "Version: $Version"
     } else {
         $Url = "$BaseUrl/latest/download/$Asset"
+        $SumsUrl = "$BaseUrl/latest/download/checksums.txt"
         "Version: latest"
     }
 
@@ -69,6 +72,33 @@ function Main {
         } catch {
             Die "Failed to download $Url",
                 "(has a release for $Target been published yet? see .github/workflows/ci.yml)"
+        }
+
+        if (!$CustomBaseUrl) {
+            $Sums = Join-Path $Dir "checksums.txt"
+            try {
+                Invoke-WebRequest -Uri $SumsUrl -OutFile $Sums -UseBasicParsing
+            } catch {
+                Die "Failed to download $SumsUrl", "The download could not be verified; try again."
+            }
+            $Expected = $null
+            foreach ($Line in Get-Content -Path $Sums) {
+                $Parts = ($Line.Trim() -split "\s+")
+                if ($Parts.Length -ge 2 -and $Parts[-1] -eq $Asset) {
+                    $Expected = $Parts[0]
+                    break
+                }
+            }
+            if (!$Expected) {
+                Die "No checksum for $Asset in $SumsUrl", "The download could not be verified; try again."
+            }
+            $Actual = (Get-FileHash -Path $Tmp -Algorithm SHA256).Hash
+            if ($Actual -ne $Expected) {
+                Die "Checksum mismatch for $Asset",
+                    "Expected $Expected",
+                    "Got      $Actual",
+                    "The download may be damaged; try again."
+            }
         }
 
         & $Tmp --version *> $null
