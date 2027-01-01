@@ -6,8 +6,15 @@
 {% block og_title %}{{ page.title }}{% endblock og_title %}
 {% block og_description %}{{ page.description | default(value=config.description) }}{% endblock og_description %}
 
-{% block social %}{% if page.extra.hero is defined and page.extra.hero.video is defined %}<meta property="og:image" content="{{ page.extra.hero.video.poster }}">
-<meta name="twitter:card" content="summary_large_image">{% else %}<meta name="twitter:card" content="summary">{% endif %}{% endblock social %}
+{% block social %}{% set share = page.extra.image | default(value=false) %}{% if not share and page.extra.hero is defined and page.extra.hero.video is defined %}{% set share = page.extra.hero.video.poster | default(value=false) %}{% endif %}{% set share_alt = page.extra.image_alt | default(value=false) %}{% if share %}
+<meta property="og:image" content="{{ share }}">
+{% if share_alt %}<meta property="og:image:alt" content="{{ share_alt }}">{% endif %}
+<meta name="twitter:card" content="summary_large_image">{% else %}
+<meta property="og:image" content="{{ get_url(path='llmman-mark.png', trailing_slash=false) }}">
+<meta property="og:image:alt" content="The llmman mark: a manatee.">
+<meta property="og:image:width" content="294">
+<meta property="og:image:height" content="213">
+<meta name="twitter:card" content="summary">{% endif %}{% endblock social %}
 
 {% block body_class %}{% if page.extra.hero | default(value=false) or page.extra.toc | default(value=false) %}wide{% endif %}{% endblock body_class %}
 

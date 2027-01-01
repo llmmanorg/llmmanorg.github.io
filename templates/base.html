@@ -12,7 +12,13 @@
 <meta property="og:title" content="{% block og_title %}{{ config.title }}{% endblock og_title %}">
 <meta property="og:description" content="{% block og_description %}{{ config.description }}{% endblock og_description %}">
 <meta property="og:url" content="{{ current_url | default(value=config.base_url) }}">
-{% block social %}<meta name="twitter:card" content="summary">{% endblock social %}
+{% block social %}
+<meta property="og:image" content="{{ get_url(path='llmman-mark.png', trailing_slash=false) }}">
+<meta property="og:image:alt" content="The llmman mark: a manatee.">
+<meta property="og:image:width" content="294">
+<meta property="og:image:height" content="213">
+<meta name="twitter:card" content="summary">
+{% endblock social %}
 
 <link rel="alternate" type="application/atom+xml" title="{{ config.title }} blog" href="{{ feed_url }}">
 <link rel="icon" href="{{ favicon }}" type="image/png">

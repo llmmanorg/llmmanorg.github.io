@@ -49,6 +49,12 @@ Notes:
 - Filename becomes the URL: `content/blog/my-post.md` →
   `/blog/my-post/`. Renaming it breaks existing links.
 - Tags generate `/tags/<tag>/` index pages automatically.
+- `extra.image` gives the post its own share picture: an absolute image URL,
+  with `extra.image_alt` describing it for screen readers and social clients.
+  The preview picks, in order: `extra.image`, then a launch post's
+  `hero.video.poster`, then the site's manatee mark (`static/llmman-mark.png`).
+  A post with its own picture uses the large Twitter card; the default mark
+  uses the small one.
 
 ## Launch posts
 
