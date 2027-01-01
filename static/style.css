@@ -622,7 +622,7 @@ code {
 .wide .post-foot, .wide .prose > :not(.wide-fig) { max-width: 46rem; }
 .wide .prose > h2 { margin-top: 3rem; }
 .wide .prose > h3 { margin-top: 2.2rem; font-size: 1.22rem; }
-.has-toc :is(h2, h3) { scroll-margin-top: 5rem; }
+:is(.has-toc, .post-stage) :is(h2, h3) { scroll-margin-top: 5rem; }
 .toc { display: none; }
 
 @media (min-width: 62rem) {
@@ -689,7 +689,7 @@ code {
 .post-stage .prose { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
 .wide .post-stage .prose > * { max-width: none; min-width: 0; margin: 0; }
 .post-stage :is(code, samp, pre) { font-variant-ligatures: none; }
-.wide .post-stage .prose > h2 { margin-top: var(--section); font-size: 1.45rem; text-wrap: balance; scroll-margin-top: 5rem; }
+.wide .post-stage .prose > h2 { margin-top: var(--section); font-size: 1.45rem; text-wrap: balance; }
 .wide .post-stage .prose > h2:first-child { margin-top: 0; }
 .wide .post-stage .prose > :is(p, blockquote) { max-width: 43rem; }
 .post-stage .prose p code { display: inline-block; max-width: 100%; padding-block: 0; }
