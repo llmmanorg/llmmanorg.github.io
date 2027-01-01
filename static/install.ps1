@@ -38,6 +38,8 @@ function Die {
 }
 
 function Main {
+    $ProgressPreference = 'SilentlyContinue'
+
     $Repo = $env:LLMMAN_REPO
     if (!$Repo) { $Repo = "llmmanorg/llmman" }
 
@@ -63,7 +65,7 @@ function Main {
     New-Item -Path $Dir -Force -ItemType Directory | Out-Null
     try {
         $Tmp = Join-Path $Dir "llmman.exe"
-        "Downloading $Asset..."
+        "Downloading $Asset, this can take a few minutes..."
         try {
             Invoke-WebRequest -Uri $Url -OutFile $Tmp -UseBasicParsing
         } catch {
@@ -97,6 +99,8 @@ function Main {
         Move-Item $Tmp $Dest -Force
 
         "Installation completed successfully"
+        ""
+        "Try it:  llmman run qwen3.8"
     } finally {
         Remove-Item $Dir -Recurse -Force -ErrorAction SilentlyContinue
     }
