@@ -134,8 +134,8 @@ p { margin: 0 0 1em; }
 
 @media (max-width: 30rem) {
   .header-inner { gap: 0.5rem; }
-  .site-nav { gap: 0.95rem; }
-  .site-nav a { font-size: 0.9rem; }
+  .site-nav { gap: 0.7rem; }
+  .site-nav a { font-size: 0.88rem; }
 }
 
 /* ---------- hero ---------- */
@@ -852,4 +852,82 @@ body.home main { display: flex; align-items: center; justify-content: center; mi
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- docs ---------- */
+
+.docs-start {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 40rem;
+  margin-top: 1.5rem;
+}
+
+.docs-cmd {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.docs-cmd-label {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.docs-cmd .pill-cmd { font-size: 0.88rem; }
+
+.docs-note {
+  margin: 1rem 0 0;
+  font-size: 0.92rem;
+  max-width: 46rem;
+}
+
+.docs-note + .docs-note { margin-top: 0.35rem; }
+.docs-note p { margin: 0; }
+
+.docs-groups {
+  display: grid;
+  gap: 2.25rem;
+  padding-top: 1.75rem;
+}
+
+.docs-group h2 {
+  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.docs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.docs-list li {
+  display: grid;
+  grid-template-columns: minmax(11rem, 15rem) 1fr;
+  gap: 0.25rem 1.25rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+  align-items: baseline;
+}
+
+.docs-list a {
+  font-weight: 500;
+  color: var(--head);
+}
+
+.docs-list a:hover { color: var(--accent); }
+
+.docs-list p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 40rem) {
+  .docs-list li {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
 }

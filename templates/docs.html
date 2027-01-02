@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} · {{ config.title }}{% endblock title %}
+{% block description %}{{ section.description | default(value=config.description) }}{% endblock description %}
+{% block og_title %}{{ section.title }} · {{ config.title }}{% endblock og_title %}
+{% block og_description %}{{ section.description | default(value=config.description) }}{% endblock og_description %}
+
+{% block content %}
+<section class="wrap section page-head">
+  <h1>{{ section.title }}</h1>
+  {% if section.description %}<p class="lede">{{ section.description }}</p>{% endif %}
+
+  <div class="docs-start">
+    {% for s in section.extra.start %}
+    <div class="docs-cmd">
+      <span class="docs-cmd-label">{{ s.label }}</span>
+      {% set pill_cmd = s.cmd %}{% set pill_label = "Copy " ~ s.label ~ " command" %}{% include "pill.html" %}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="docs-note muted">Other install options (Homebrew, Windows, Scoop, Cargo) are on the <a href="{{ get_url(path='@/_index.md') }}">home page</a>.</p>
+  {% if section.content %}<div class="docs-note muted">{{ section.content | safe }}</div>{% endif %}
+</section>
+
+<section class="wrap section docs-groups">
+  {% for group in section.extra.groups %}
+  <div class="docs-group">
+    <h2>{{ group.title }}</h2>
+    <ul class="docs-list">
+      {% for item in group.items %}
+      <li>
+        <a href="{{ item.url }}" rel="noopener">{{ item.name }}</a>
+        <p>{{ item.desc }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</section>
+{% endblock content %}

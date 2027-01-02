@@ -168,17 +168,19 @@ The site is dark only, whatever the reader's system setting. All colors
 are variables at the top of `static/style.css`.
 
 The header (`templates/base.html`) is the same on every page: logo and
-wordmark, then Models, Blog and a GitHub icon link.
+wordmark, then Docs, Models, Blog and a GitHub icon link.
 
 ## Layout
 
 ```
 config.toml              site config + all landing-page copy
 content/_index.md        home page (renders via templates/index.html)
+content/docs/            docs index (links to docs/ in llmmanorg/llmman)
 content/blog/            blog posts, one markdown file each
 templates/base.html      shared shell: head, header, footer, inline JS
 templates/index.html     home page: single-screen hero
 templates/pill.html      rounded command box with Copy button (included)
+templates/docs.html      docs index
 templates/blog.html      blog index
 templates/post.html      single post, with the optional launch opening
 templates/components.html  building blocks for posts

@@ -32,6 +32,7 @@
       <span>llmman</span>
     </a>
     <nav class="site-nav" aria-label="Main">
+      <a href="{{ get_url(path='@/docs/_index.md') }}"{% if cp is starting_with(pat="/docs") %} class="active" aria-current="{% if cp == '/docs/' %}page{% else %}true{% endif %}"{% endif %}>Docs</a>
       <a href="{{ config.extra.models_url }}" rel="noopener">Models</a>
       <a href="{{ get_url(path='@/blog/_index.md') }}"{% if cp is starting_with(pat="/blog") %} class="active" aria-current="{% if cp == '/blog/' %}page{% else %}true{% endif %}"{% endif %}>Blog</a>
       <a class="nav-icon" href="{{ config.extra.repo_url }}" aria-label="GitHub" title="GitHub">
